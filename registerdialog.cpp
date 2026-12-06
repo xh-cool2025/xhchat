@@ -20,7 +20,7 @@ registerDialog::registerDialog(QWidget *parent)
     //3. 接收者this：接收信号的对象指针           4. 槽&registerDialog::slot_reg_mod_finish收到信号后要执行的槽函数
     //谁接收谁就来负责监听
     connect(HttpMgr::GetInstance().get(), &HttpMgr::sig_reg_mod_finish, this, &registerDialog::slot_reg_mod_finish);
-    //get()是shared_ptr的一个方法
+    //get()是shared_ptr的一个方法，返回指针
 }
 
 registerDialog::~registerDialog()
