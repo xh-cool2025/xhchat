@@ -1,0 +1,16 @@
+# 编译生成的中间文件
+*.o
+*.obj
+
+# 编译生成的可执行文件
+GetServer
+build/
+
+# Vim 编辑器的临时交换文件
+*.swp
+*.swk
+*.swl
+*.swm
+*.swn
+*.swo
+*~
