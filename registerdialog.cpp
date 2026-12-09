@@ -21,6 +21,8 @@ registerDialog::registerDialog(QWidget *parent)
     //谁接收谁就来负责监听
     connect(HttpMgr::GetInstance().get(), &HttpMgr::sig_reg_mod_finish, this, &registerDialog::slot_reg_mod_finish);
     //get()是shared_ptr的一个方法，返回指针
+
+    initHttpHandlers();
 }
 
 registerDialog::~registerDialog()
@@ -47,15 +49,16 @@ void registerDialog::initHttpHandlers()
 void registerDialog::on_get_code_clicked()
 {
     //验证邮箱的地址正则表达式
-    auto email = ui->email_edit->text();
+    auto email = ui->email_edit->text();//拿到输入框里的邮箱地址
     // 邮箱地址的正则表达式
     QRegularExpression regex(R"((\w+)(\.|_)?(\w*)@(\w+)(\.(\w+))+)");
+    //hasMatch()返回 bool，true表示匹配成功；false格式不对
     bool match = regex.match(email).hasMatch(); // 执行正则表达式匹配
     if(match){
         //发送http请求获取验证码
-        QJsonObject json_obj;
+        QJsonObject json_obj;//键值对形式
         json_obj["email"] = email;
-        HttpMgr::GetInstance()->PostHttpReq(QUrl("http://localhost:8080/get_varifycode"),
+        HttpMgr::GetInstance()->PostHttpReq(QUrl("http://192.168.72.134:8080/get_varifycode"),
                                             json_obj, ReqId::ID_GET_VARIFY_CODE,Modules::REGISTERMOD);
     }else{
         //提示邮箱不正确

@@ -31,7 +31,7 @@ signals:
     void sig_http_finish(ReqId id, QString res, ErrorCodes err, Modules mod);
     void sig_reg_mod_finish(ReqId id, QString res, ErrorCodes err);
 
-public slots:
+private slots:
     void slot_http_finish(ReqId id, QString res, ErrorCodes err, Modules mod);
 };
 
