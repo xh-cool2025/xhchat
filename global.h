@@ -5,6 +5,10 @@
 #include <functional>
 #include <QNetworkReply>
 #include "QStyle"
+#include <QDir>
+#include <QSettings>
+
+extern QString gate_url_prefix;
 
 extern std::function<void(QWidget*)> repolish; //function<>内部存储一个对象（函数），方便调用
 

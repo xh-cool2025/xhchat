@@ -58,7 +58,7 @@ void registerDialog::on_get_code_clicked()
         //发送http请求获取验证码
         QJsonObject json_obj;//键值对形式
         json_obj["email"] = email;
-        HttpMgr::GetInstance()->PostHttpReq(QUrl("http://192.168.72.134:8080/get_varifycode"),
+        HttpMgr::GetInstance()->PostHttpReq(QUrl(gate_url_prefix+"/get_varifycode"),
                                             json_obj, ReqId::ID_GET_VARIFY_CODE,Modules::REGISTERMOD);
     }else{
         //提示邮箱不正确
@@ -69,9 +69,9 @@ void registerDialog::on_get_code_clicked()
 void registerDialog::showTip(QString str, bool b_ok)
 {
     if(b_ok){
-        ui->err_tip->setProperty("state","err");
-    }else{
         ui->err_tip->setProperty("state","normal");
+    }else{
+        ui->err_tip->setProperty("state","err");
     }
 
     ui->err_tip->setText(str);
