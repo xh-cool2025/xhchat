@@ -6,6 +6,12 @@
 #include <json/json.h>
 #include <json/value.h>
 #include <json/reader.h>
+#include <boost/property_tree/ptree.hpp>
+#include <boost/property_tree/ini_parser.hpp>
+#include <boost/filesystem.hpp>
+
+class ConfigMgr;
+extern ConfigMgr gCfgMgr;
 
 namespace beast = boost::beast;         // from <boost/beast.hpp>
 namespace http = beast::http;           // from <boost/beast/http.hpp>

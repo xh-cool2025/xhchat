@@ -1,3 +1,4 @@
+#include "VarifyGrpcClient.h"
 #include"LogicSystem.h"
 #include"HttpConnection.h"
 
@@ -40,8 +41,9 @@ LogicSystem::LogicSystem() {
     }
 
     auto email = src_root["email"].asString();
-    cout << "email is " << email << endl;
-    root["error"] = 0;
+    message::GetVarifyRsp rsp = VerifyGrpcClient::GetInstance()->GetVarifyCode(email);
+    std::cout << "email is " << email <<std::endl;
+    root["error"] = rsp.error();
     root["email"] = src_root["email"];
     std::string jsonstr = root.toStyledString();
     beast::ostream(connection->_response.body()) << jsonstr;
