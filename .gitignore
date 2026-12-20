@@ -1,22 +1,22 @@
-Binaries
-DerivedDataCache
-Intermediate
-Saved
-Build
+# Node 依赖
+node_modules/
+Nodejs/**/node_modules/
 
-.vscode
-.vs
-*.VC.db
-*.opensdf
-*.opendb
-*.sdf
-*.sln
-*.suo
-*.xcodeproj
-*.xcworkspace
-*.qtcreator
-*.pb.cc
-*.pb.h
-*.grpc.pb.cc
-*.grpc.pb.h
+# 敏感配置
+Nodejs/VarifyServer/config.json
+config.json
 
+# Node 运行时二进制和压缩包
+Nodejs/node-v*-linux-x64/
+Nodejs/*.tar.xz
+
+# C++ 构建产物
+server/GetServer/build/
+*.o
+*.a
+*.so
+GrpcServer
+
+# 日志/临时
+*.log
+nohup.out
