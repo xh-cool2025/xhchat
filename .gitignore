@@ -20,3 +20,9 @@ GrpcServer
 # 日志/临时
 *.log
 nohup.out
+
+# protobuf generated
+*.pb.cc
+*.pb.h
+*.grpc.pb.cc
+*.grpc.pb.h
