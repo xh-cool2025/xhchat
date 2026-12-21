@@ -30,10 +30,13 @@ registerDialog::~registerDialog()
     delete ui;
 }
 
+//注册获取验证码回包逻辑
 void registerDialog::initHttpHandlers()
 {
-    //注册获取验证码回包逻辑
+    
     _handlers.insert(ReqId::ID_GET_VARIFY_CODE, [this](QJsonObject jsonObj){
+        
+        //解析json对象，获取error字段
         int error = jsonObj["error"].toInt();
         if(error != ErrorCodes::SUCCESS){
             showTip(tr("参数错误"),false);
@@ -56,8 +59,10 @@ void registerDialog::on_get_code_clicked()
     bool match = regex.match(email).hasMatch(); // 执行正则表达式匹配
     if(match){
         //发送http请求获取验证码
-        QJsonObject json_obj;//键值对形式
+        QJsonObject json_obj;//定义一个键值对形式的变量
         json_obj["email"] = email;
+        
+        //发送http请求获取验证码
         HttpMgr::GetInstance()->PostHttpReq(QUrl(gate_url_prefix+"/get_varifycode"),
                                             json_obj, ReqId::ID_GET_VARIFY_CODE,Modules::REGISTERMOD);
     }else{
@@ -101,7 +106,8 @@ void registerDialog::slot_reg_mod_finish(ReqId id, QString res, ErrorCodes err)
     }
 
     QJsonObject jsonObj = jsonDoc.object();//jsonDoc.object() 把文档转成 QJsonObject（键值对）
-    _handlers[id](jsonDoc.object());
+    //
+    _handlers[id](jsonDoc.object()); 
 
 
     //调用对应的逻辑

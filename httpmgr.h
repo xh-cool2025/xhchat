@@ -13,7 +13,9 @@
 
 //http管理类主要用来管理http发送接收等请求得，我们需要在pro中添加网络库
 
-//CRTP奇异递归模板,只先告诉有这个基类，先不管构没构造
+//CRTP奇异递归模板,只先告诉有这个基类，先不管构没构造,自己继承自己
+//保证整个程序里 `HttpMgr` 只有一个实例，全局统一管理 HTTP 请求
+
 class HttpMgr:public QObject, public Singleton<HttpMgr>,
                 public std::enable_shared_from_this<HttpMgr>
 {
