@@ -1,6 +1,8 @@
 # Node 依赖
 node_modules/
 Nodejs/**/node_modules/
+build/
+.qtcreator/
 
 # 敏感配置
 Nodejs/VarifyServer/config.json

@@ -138,7 +138,11 @@ int HttpMgr::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
-
+// SIGNAL 0
+void HttpMgr::sig_http_finish(ReqId _t1, QString _t2, ErrorCodes _t3, Modules _t4)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 0, nullptr, _t1, _t2, _t3, _t4);
+}
 
 // SIGNAL 1
 void HttpMgr::sig_reg_mod_finish(ReqId _t1, QString _t2, ErrorCodes _t3)

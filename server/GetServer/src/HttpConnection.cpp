@@ -1,6 +1,7 @@
 #include "HttpConnection.h"
 #include "LogicSystem.h"
 
+//初始化由Cserver移动过来的socket
 HttpConnection::HttpConnection(tcp::socket socket)
     : _socket(std::move(socket)) {
 }
@@ -8,8 +9,12 @@ HttpConnection::HttpConnection(tcp::socket socket)
 void HttpConnection::Start()
 {
     auto self = shared_from_this();
+
+    //异步读取过来的Http请求报文
+    //一条连接读取完成或失败后，async_read 会立即返回，Asio 才会调用后面的 lambda。
+    //把读取的结果存进 _request 成员里
     http::async_read(_socket, _buffer, _request, [self](beast::error_code ec,
-        std::size_t bytes_transferred) {
+        std::size_t bytes_transferred) {//bytes_transferred 是本次读取的字节数
             try {
                 if (ec) {
                     std::cout << "http read err is " << ec.what() << std::endl;
@@ -17,8 +22,21 @@ void HttpConnection::Start()
                 }
 
                 //处理读到的数据
-                boost::ignore_unused(bytes_transferred);
+                boost::ignore_unused(bytes_transferred);//告诉编译器“这个参数虽然没用，但这是有意的”，避免未使用参数的警告
+                
+                /*self->HandleReq(); 的意思是：让当前这个 HttpConnection 对象处理刚刚读到的 HTTP 请求。
+               self 是 shared_ptr<HttpConnection>，指向当前正在处理这个客户端连接的 HttpConnection 对象。
+               -> 表示通过指针调用对象的方法。
+               HandleReq() 是这个对象的成员函数，函数体就在 HttpConnection.cpp 的 HandleReq()。
+               前面的 http::async_read(...) 成功完成后，请求已经被解析并存进这个对象的 _request 成员里。
+               HandleReq() 接着查看 _request：
+               判断请求是 GET 还是 POST；
+               对验证码请求，识别到它是 POST；
+               把请求路径（如 /get_varifycode）交给 LogicSystem 查找对应处理函数*/
+                
                 self->HandleReq();
+                
+                //启动连接的超时检查。如果计时器到期仍未取消，会关闭 socket，避免连接一直挂着
                 self->CheckDeadline();
             }
             catch (std::exception& exp) {
@@ -29,9 +47,12 @@ void HttpConnection::Start()
 }
 
 void HttpConnection::HandleReq() {
-    //设置版本
+    //设置版本，使这样响应就和客户端请求使用的 HTTP 版本对应。
+    /* 它不会改变 TCP 连接或加密方式；之后序列化 HTTP 响应时，
+     Beast 会使用这个版本号。*/
     _response.version(_request.version());
-    //设置为短链接
+
+    //设置为短链接，这样当所有数据都发送完毕时，TCP 套接字就会关闭。
     _response.keep_alive(false);
 
     if (_request.method() == http::verb::get) {
@@ -52,6 +73,7 @@ void HttpConnection::HandleReq() {
     }
 
     if (_request.method() == http::verb::post) {
+        //
         bool success = LogicSystem::GetInstance()->HandlePost(_request.target(), shared_from_this());
         if (!success) {
             _response.result(http::status::not_found);
@@ -59,7 +81,7 @@ void HttpConnection::HandleReq() {
             beast::ostream(_response.body()) << "url not found\r\n";
             WriteResponse();
             return;
-        }
+        } 
 
         _response.result(http::status::ok);
         _response.set(http::field::server, "GateServer");
